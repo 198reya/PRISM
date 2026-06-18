@@ -1,0 +1,81 @@
+# ─────────────────────────────────────────────────────────────────────────────
+#  Legal Adaptive RAG — Classifier Configuration
+#  Adapted from: rag-retrieval-classifier/configs/train_config.yaml
+#
+#  Changes from base config:
+#    - num_labels: 3 → 4  (added no_retrieval class)
+#    - labels: legal domain label set
+#    - data paths: point to derived CUAD + ACORD dataset
+#    - augmentation: legal synonym map enabled
+#    - experiment_name: scoped to this project
+# ─────────────────────────────────────────────────────────────────────────────
+
+model:
+  name: "microsoft/deberta-v3-small"   # 44M params — best-in-class for classification at this size
+  num_labels: 4
+  dropout: 0.1
+  max_length: 128                       # legal queries are short; 128 tokens is sufficient
+
+data:
+  raw_path: "data/processed/legal_queries_labeled.csv"
+  splits_dir: "data/splits"
+  processed_dir: "data/processed"
+  train_ratio: 0.80
+  val_ratio:   0.10
+  test_ratio:  0.10
+  seed: 42
+  label_col: "label"
+  text_col:  "query"
+  labels:
+    - "sparse"       # Exact clause / term lookup  (e.g. "find the indemnification clause")
+    - "dense"        # Semantic / conceptual query  (e.g. "what IP protections does the agreement provide")
+    - "hybrid"       # Comparative / multi-clause  (e.g. "compare termination rights across exhibits")
+    - "no_retrieval" # Greetings / pure definitions (handled by heuristic; included for completeness)
+
+training:
+  output_dir: "outputs/checkpoints"
+  num_epochs: 8
+  per_device_train_batch_size: 8
+  per_device_eval_batch_size:  16
+  learning_rate: 1.0e-5
+  weight_decay: 0.01
+  warmup_ratio: 0.10
+  lr_scheduler_type: "cosine"
+  gradient_accumulation_steps: 4
+  gradient_checkpointing: false
+  fp16: false                           # set true for CUDA GPU
+  bf16: true                            # set true for Ampere+ GPU
+  dataloader_num_workers: 0
+  eval_strategy: "epoch"
+  save_strategy: "epoch"
+  load_best_model_at_end: true
+  metric_for_best_model: "eval_f1_macro"
+  greater_is_better: true
+  save_total_limit: 3
+  report_to: "mlflow"
+  logging_steps: 20
+  seed: 42
+
+augmentation:
+  enabled: true
+  strategies:
+    - "synonym_replacement"             # uses legal_synonyms map in legal_data.py
+    - "random_deletion"
+  augment_ratio: 0.20                   # slightly higher than base — legal dataset is smaller
+
+evaluation:
+  output_dir: "outputs/evaluation"
+  confusion_matrix: true
+  per_class_report: true
+  error_analysis: true
+  error_analysis_samples: 50
+
+export:
+  output_dir: "outputs/export"
+  onnx: true
+  quantize: true                        # INT8 quantization for production inference
+  opset: 17
+
+mlflow:
+  tracking_uri: "mlruns"
+  experiment_name: "legal-adaptive-rag/classifier"

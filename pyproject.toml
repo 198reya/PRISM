@@ -1,0 +1,113 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "legal-adaptive-rag"
+version = "0.1.0"
+description = "Adaptive RAG for legal contract analysis — classifier-driven retrieval routing with multi-hop reasoning and clause citation tracking"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+
+dependencies = [
+    # ── ML / classifier (from rag-retrieval-classifier) ──────────────────
+    "torch>=2.2.0",
+    "transformers>=4.40.0",
+    "datasets>=2.19.0",
+    "accelerate>=0.29.0",
+    "evaluate>=0.4.1",
+    "sentencepiece>=0.2.1",
+    "sentence-transformers>=2.7.0",
+
+    # ── ONNX export + inference ───────────────────────────────────────────
+    "onnx>=1.16.0",
+    "onnxruntime>=1.18.0",
+    "optimum[onnxruntime]>=1.19.0",
+
+    # ── Retrieval ─────────────────────────────────────────────────────────
+    "faiss-cpu>=1.8.0",
+    "rank-bm25>=0.2.2",
+
+    # ── Document parsing (from rag-eval-lab) ─────────────────────────────
+    "pymupdf>=1.24.0",
+    "pdfplumber>=0.11.0",
+    "trafilatura>=1.9.0",
+
+    # ── Pipeline / LLM ───────────────────────────────────────────────────
+    "openai>=1.30.0",
+    "anthropic>=0.28.0",
+    "tiktoken>=0.7.0",
+
+    # ── Config + utilities ────────────────────────────────────────────────
+    "omegaconf>=2.3.0",
+    "pydantic>=2.7.0",
+    "pydantic-settings>=2.2.0",
+    "python-dotenv>=1.0.0",
+    "rich>=13.7.0",
+    "typer>=0.12.0",
+
+    # ── Evaluation + tracking ─────────────────────────────────────────────
+    "mlflow>=2.12.0",
+    "scikit-learn>=1.4.0",
+    "pandas>=2.2.0",
+    "numpy>=1.26.0",
+    "matplotlib>=3.8.0",
+    "seaborn>=0.13.0",
+
+    # ── Eval dashboard ────────────────────────────────────────────────────
+    "streamlit>=1.35.0",
+    "plotly>=5.22.0",
+
+    # ── Data versioning ───────────────────────────────────────────────────
+    "dvc>=3.50.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.1.0",
+    "pytest-cov>=5.0.0",
+    "pytest-mock>=3.14.0",
+    "ruff>=0.4.0",
+    "mypy>=1.10.0",
+    "pre-commit>=3.7.0",
+]
+
+[project.scripts]
+# Data
+lar-download  = "legal_rag.scripts.download_datasets:app"
+lar-ingest    = "legal_rag.scripts.ingest_contracts:app"
+# Classifier
+lar-train     = "legal_rag.scripts.train_classifier:app"
+lar-export    = "legal_rag.scripts.export_classifier:app"
+# Evaluation
+lar-eval      = "legal_rag.scripts.evaluate:app"
+# Dashboard
+lar-serve     = "legal_rag.scripts.serve:app"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+# ── Ruff ─────────────────────────────────────────────────────────────────────
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "W", "UP", "B", "C4", "SIM"]
+ignore = ["E501"]
+
+# ── Mypy ─────────────────────────────────────────────────────────────────────
+[tool.mypy]
+python_version = "3.10"
+strict = true
+ignore_missing_imports = true
+
+# ── Pytest ───────────────────────────────────────────────────────────────────
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-v --cov=src/legal_rag --cov-report=term-missing --cov-report=xml"
+
+[tool.coverage.run]
+source = ["src/legal_rag"]
+omit = ["*/tests/*", "*/scripts/*"]

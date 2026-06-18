@@ -1,0 +1,59 @@
+# ─────────────────────────────────────────────────────────────────────────────
+#  Legal Adaptive RAG — Pipeline Configuration
+# ─────────────────────────────────────────────────────────────────────────────
+
+# ── Classifier / routing ──────────────────────────────────────────────────────
+router:
+  model_dir: "outputs/export/onnx_int8"    # ONNX INT8 — lowest inference latency
+  confidence_threshold: 0.70               # below this → fallback to hybrid
+  fallback_strategy: "hybrid"              # safest default for legal (high-stakes)
+  backend: "onnx"                          # "onnx" (production) | "pytorch" (dev)
+
+# ── Ingestion ─────────────────────────────────────────────────────────────────
+ingestion:
+  parser: "pdfplumber"                     # "pdfplumber" | "pymupdf" | "trafilatura"
+  # pdfplumber: best for structured contracts (handles tables, multi-column)
+  # pymupdf:    fastest; good for simple single-column PDFs
+  # trafilatura: best for HTML-based legal documents
+
+  chunker: "legal"                         # "legal" (clause-aware) | "recursive" | "fixed"
+  chunk_size: 512                          # tokens per chunk
+  chunk_overlap: 64                        # overlap between adjacent chunks (preserves context at boundaries)
+  min_chunk_size: 50                       # discard chunks shorter than this (e.g. section headers alone)
+
+# ── Retrieval ─────────────────────────────────────────────────────────────────
+retrieval:
+  index_dir: "data/index"
+  embedding_model: "sentence-transformers/all-MiniLM-L6-v2"  # fast + good quality
+  top_k: 5                                 # chunks retrieved per hop
+  rrf_k: 60                               # RRF fusion constant (higher = less aggressive fusion)
+
+  # BM25 weights legal terms more heavily by default
+  bm25_legal_boost: true                   # boost: indemnif*, terminat*, liabilit*, warrant*
+
+# ── Multi-hop pipeline ────────────────────────────────────────────────────────
+pipeline:
+  max_hops: 3                              # maximum retrieval iterations before forcing synthesis
+  min_hops: 1
+  sufficiency_threshold: 0.75             # confidence that retrieved context is sufficient to answer
+
+  # LLM backend — one of: openai | anthropic
+  llm_provider: "anthropic"
+  llm_model: "claude-3-5-haiku-20241022"  # fast + cheap for pipeline use; swap to sonnet for quality
+  llm_max_tokens: 1024
+  llm_temperature: 0.0                    # deterministic for legal answers
+
+# ── Evaluation ────────────────────────────────────────────────────────────────
+evaluation:
+  output_dir: "outputs/evaluation"
+  metrics:
+    - "mrr"                               # Mean Reciprocal Rank
+    - "hit_at_k"                          # Hit@1, Hit@3, Hit@5
+    - "faithfulness"                      # Is the answer grounded in retrieved clauses?
+    - "citation_coverage"                 # % of answer claims that cite a specific section
+  hit_k_values: [1, 3, 5]
+
+# ── MLflow tracking ───────────────────────────────────────────────────────────
+mlflow:
+  tracking_uri: "mlruns"
+  experiment_name: "legal-adaptive-rag/pipeline"

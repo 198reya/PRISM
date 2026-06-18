@@ -1,0 +1,49 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Virtual envs
+.venv/
+venv/
+env/
+
+# Tools
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Project outputs
+outputs/
+mlruns/
+data/splits/
+data/processed/
+data/index/
+
+# Keep raw data structure but not the data itself
+!data/raw/.gitkeep
+!data/splits/.gitkeep
+!data/processed/.gitkeep
+!data/index/.gitkeep
+
+# Environment
+.env
+*.env
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+
+# DVC
+/data/**
+!/data/**/.gitkeep
