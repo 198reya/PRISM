@@ -228,7 +228,13 @@ def legal_multihop(
             if verbose:
                 logger.info("[multihop] LLM signalled DONE at hop %d", hop)
             break
-        search_query = follow_up
+
+        # LLM sometimes responds "NO\n<query>" instead of just the query.
+        # Strip any leading NO/YES line so only the actual query is used.
+        lines = [l.strip() for l in follow_up.strip().splitlines() if l.strip()]
+        if lines and lines[0].upper() in ("NO", "YES", "DONE"):
+            lines = lines[1:]
+        search_query = " ".join(lines) if lines else follow_up.strip()
 
     # ── Synthesise final answer ─────────────────────────────────────────────
     answer = _call(
