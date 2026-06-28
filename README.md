@@ -1,8 +1,9 @@
 # Legal Adaptive RAG
 
-Adaptive retrieval-augmented generation for legal contract analysis. Routes each query to the optimal retrieval strategy — BM25 sparse, FAISS dense, or RRF hybrid — using a fine-tuned DeBERTa-v3-small classifier, with a confidence-based fallback that degrades gracefully on out-of-distribution queries.
+Adaptive retrieval-augmented generation for legal contract analysis. Routes each query to the optimal retrieval strategy: BM25 sparse, FAISS dense, or RRF hybrid, using a fine-tuned DeBERTa-v3-small classifier, with a confidence-based fallback that degrades gracefully on out-of-distribution queries.
 
 ---
+I built this because I wanted to understand what happens when a retrieval system knows when it’s wrong. Legal queries are high-stakes; a missed clause matters. The router’s job isn’t to be perfect; it’s to know when to play it safe.
 
 ## Why adaptive retrieval matters for legal text
 
