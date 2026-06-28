@@ -1,0 +1,19 @@
+query,label,why_hard,source
+"am i covered if my supplier goes bankrupt",dense,"Colloquial phrasing of an insurance/indemnification concept — no legal keywords, no template structure",natural_language
+"can my landlord just kick me out without warning",dense,"Plain-English version of a termination/notice-period question",natural_language
+"what happens if the other company doesn't pay me on time",dense,"Plain-English version of a payment-default / remedy question",natural_language
+"is there anything in here about who owns the code we build together",sparse,"Colloquial IP ownership lookup — should match sparse but phrased nothing like CUAD templates",natural_language
+"who's responsible if their employee gets hurt on our site",dense,"Liability/indemnification concept asked conversationally",natural_language
+"can they just change the contract terms whenever they want",dense,"Amendment/modification rights asked informally",natural_language
+"do both agreements say the same thing about cancelling early",hybrid,"Comparative intent without using the word 'compare'",natural_language
+"between the two contracts, which one has stricter confidentiality rules",hybrid,"Comparative phrasing using 'between' but conversational structure",natural_language
+"is the termination clause the same in every exhibit",hybrid,"Comparative across documents, casual phrasing",natural_language
+"Highlight the parts about ending the agreement early.",sparse,"CUAD-style 'highlight' instruction rephrased with informal clause description instead of legal term",cuad_rephrased
+"Does this deal say what happens to the money if either side backs out?",dense,"CUAD termination/payment question rephrased conversationally — no legal terms at all",cuad_rephrased
+"Is there a part that limits how much they have to pay me if something goes wrong?",sparse,"CUAD liability-cap question in plain English — borderline sparse/dense",cuad_rephrased
+"What's the deal with using my logo in their marketing stuff?",sparse,"CUAD IP/licensing question rephrased very informally",cuad_rephrased
+"hey can you check if there's a part about keeping things secret",sparse,"Confidentiality clause lookup phrased as casual chat, includes greeting noise",natural_language
+"My lawyer says I need to check the indemnity section, where is it",sparse,"Contains the legal term but embedded in a conversational sentence — tests whether keyword match still works inside noise",natural_language
+"if I quit working with them early what do I owe",dense,"Termination + payment obligation asked from first-person practical perspective",natural_language
+"yo what's a non compete even mean for me",no_retrieval,"Casual phrasing of a pure definitional question, should route to no_retrieval not the classifier",natural_language
+"does the contract let them sell my data to other people",dense,"Data-rights / confidentiality question phrased as a practical concern, no legal vocabulary",natural_language
